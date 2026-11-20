@@ -5,6 +5,8 @@ import (
 	"net/netip"
 	"strings"
 	"testing"
+
+	"github.com/uhiddename/reloc/internal/validation"
 )
 
 func TestValidateClientName(t *testing.T) {
@@ -32,9 +34,9 @@ func TestValidateClientName(t *testing.T) {
 				}
 				return
 			}
-			var invalid *ValidationError
+			var invalid *validation.Error
 			if !errors.As(err, &invalid) {
-				t.Errorf("ValidateClientName(%q) = %v, want *ValidationError", tt.name, err)
+				t.Errorf("ValidateClientName(%q) = %v, want *validation.Error", tt.name, err)
 			}
 		})
 	}
@@ -66,9 +68,9 @@ func TestValidateTunnelNetworks(t *testing.T) {
 				}
 				return
 			}
-			var invalid *ValidationError
+			var invalid *validation.Error
 			if !errors.As(err, &invalid) {
-				t.Fatalf("err = %v, want *ValidationError", err)
+				t.Fatalf("err = %v, want *validation.Error", err)
 			}
 			if !strings.Contains(invalid.Msg, tt.want) {
 				t.Errorf("Msg = %q, want it to contain %q", invalid.Msg, tt.want)

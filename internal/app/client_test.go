@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/uhiddename/reloc/internal/store"
+	"github.com/uhiddename/reloc/internal/validation"
 	"github.com/uhiddename/reloc/internal/vpn"
 	"github.com/uhiddename/reloc/internal/wg"
 )
@@ -289,17 +290,17 @@ func TestCreateClientInvalid(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c, err := e.app.CreateClient(ctx, srv.ID, tt.client, tt.tunnel)
-			var invalid *vpn.ValidationError
+			var invalid *validation.Error
 			if !errors.As(err, &invalid) {
-				t.Fatalf("CreateClient() = %+v, %v; want *vpn.ValidationError", c, err)
+				t.Fatalf("CreateClient() = %+v, %v; want *validation.Error", c, err)
 			}
 		})
 	}
 	// validation goes first: an unknown server is not even looked up
 	_, err := e.app.CreateClient(ctx, -1, "with space", nil)
-	var invalid *vpn.ValidationError
+	var invalid *validation.Error
 	if !errors.As(err, &invalid) {
-		t.Errorf("unknown server and bad name: err = %v, want *vpn.ValidationError", err)
+		t.Errorf("unknown server and bad name: err = %v, want *validation.Error", err)
 	}
 
 	clients, err := e.st.ListClients(ctx, srv.ID)

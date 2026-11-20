@@ -10,7 +10,7 @@ import (
 
 	"github.com/uhiddename/reloc/internal/app"
 	"github.com/uhiddename/reloc/internal/store"
-	"github.com/uhiddename/reloc/internal/vpn"
+	"github.com/uhiddename/reloc/internal/validation"
 )
 
 // maxRequestBody limits the size of a request body.
@@ -47,7 +47,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 // writeError maps err to a response. The text of an unknown error goes only
 // to the log: it may reveal SQL or constraint names.
 func writeError(w http.ResponseWriter, r *http.Request, err error) {
-	if err, ok := errors.AsType[*vpn.ValidationError](err); ok {
+	if err, ok := errors.AsType[*validation.Error](err); ok {
 		writeBadRequest(w, err.Msg)
 		return
 	}

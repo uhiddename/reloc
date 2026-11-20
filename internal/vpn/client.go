@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/uhiddename/reloc/internal/validation"
 	"github.com/uhiddename/reloc/internal/wg"
 )
 
@@ -51,23 +52,16 @@ func (WireGuardClient) Name() Protocol {
 
 func (WireGuardClient) isClientProtocol() {}
 
-// ValidationError is an invalid value from the user. Its message is safe
-// to show: it holds no internal details.
-type ValidationError struct {
-	Msg string
-}
-
-func (e *ValidationError) Error() string { return e.Msg }
-
 var clientNameRe = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,15}$`)
 
 // ValidateClientName checks a client name. Keep in sync with the iface_name
 // domain in the database.
 func ValidateClientName(name string) error {
 	if !clientNameRe.MatchString(name) {
-		return &ValidationError{Msg: fmt.Sprintf(
-			"client name %q: want 1-15 letters, digits, _ or -", name,
-		)}
+		return validation.Errorf(
+			"client name %q: want 1-15 letters, digits, _ or -",
+			name,
+		)
 	}
 	return nil
 }
@@ -76,12 +70,13 @@ func ValidateClientName(name string) error {
 func ValidateTunnelNetworks(tunnel []netip.Prefix) error {
 	for _, p := range tunnel {
 		if !p.IsValid() {
-			return &ValidationError{Msg: "tunnel network is not valid"}
+			return validation.Errorf("tunnel network is not valid")
 		}
 		if p != p.Masked() {
-			return &ValidationError{Msg: fmt.Sprintf(
-				"tunnel network %v has host bits set, want %v", p, p.Masked(),
-			)}
+			return validation.Errorf(
+				"tunnel network %v has host bits set, want %v",
+				p, p.Masked(),
+			)
 		}
 	}
 	return nil
