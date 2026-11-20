@@ -34,6 +34,11 @@ func parseList[T any](s string, parse func(string) (T, error)) ([]T, error) {
 	return out, nil
 }
 
+func userFlags(flags *flag.FlagSet) (username, email *string) {
+	return flags.String("username", "", "username: a lower-case letter, then up to 63 lower-case letters or digits"),
+		flags.String("email", "", "email, used to log in")
+}
+
 func serverIDFlag(flags *flag.FlagSet) *int64 {
 	return flags.Int64("server-id", 0, "server ID, see server add")
 }
