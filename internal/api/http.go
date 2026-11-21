@@ -58,6 +58,10 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		writeJSON(w, http.StatusConflict, errorResponse{"client name is already taken"})
 	case errors.Is(err, app.ErrNetworkFull):
 		writeJSON(w, http.StatusConflict, errorResponse{"network is full"})
+	case errors.Is(err, app.ErrBadCredentials):
+		writeJSON(w, http.StatusUnauthorized, errorResponse{"wrong email or password"})
+	case errors.Is(err, app.ErrNoSession):
+		writeJSON(w, http.StatusUnauthorized, errorResponse{"unauthorized"})
 	case errors.Is(err, app.ErrNoAuth):
 		writeJSON(w, http.StatusServiceUnavailable, errorResponse{"ssh key is not configured"})
 	default:

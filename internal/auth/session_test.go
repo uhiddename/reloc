@@ -94,15 +94,15 @@ func TestPrincipal(t *testing.T) {
 		t.Errorf("PrincipalFrom(empty) = %+v, true; want false", p)
 	}
 
-	ctx = WithPrincipal(ctx, Principal{UserID: 42})
+	ctx = WithPrincipal(ctx, Principal{User: User{ID: 42}})
 	p, ok := PrincipalFrom(ctx)
-	if !ok || p.UserID != 42 {
+	if !ok || p.User.ID != 42 {
 		t.Errorf("PrincipalFrom() = %+v, %v; want user 42, true", p, ok)
 	}
 
 	// another package can't set it: the key is an unexported type
 	type principalKey struct{}
-	ctx = context.WithValue(context.Background(), principalKey{}, Principal{UserID: 1})
+	ctx = context.WithValue(context.Background(), principalKey{}, Principal{User: User{ID: 1}})
 	if p, ok := PrincipalFrom(ctx); ok {
 		t.Errorf("PrincipalFrom(foreign key) = %+v, true; want false", p)
 	}

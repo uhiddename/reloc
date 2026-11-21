@@ -19,7 +19,7 @@ func (e testEnv) login(t *testing.T) (auth.User, string) {
 	if _, err := e.app.CreateUser(ctx, u, testPassword); err != nil {
 		t.Fatal(err)
 	}
-	got, token, err := e.app.Login(ctx, u.Email, testPassword)
+	got, token, err := e.app.SignIn(ctx, u.Email, testPassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func TestLoginTwice(t *testing.T) {
 	ctx := context.Background()
 	u, first := e.login(t)
 
-	_, second, err := e.app.Login(ctx, u.Email, testPassword)
+	_, second, err := e.app.SignIn(ctx, u.Email, testPassword)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +100,7 @@ func TestAuthenticateRefused(t *testing.T) {
 	_, expired := e.login(t)
 	e.execSession(t, expired, "created_at = now() - interval '10 days', expires_at = now() - interval '1 second'")
 	_, loggedOut := e.login(t)
-	if err := e.app.Logout(ctx, loggedOut); err != nil {
+	if err := e.app.SignOut(ctx, loggedOut); err != nil {
 		t.Fatal(err)
 	}
 	unknown, _ := auth.NewSessionToken()
@@ -193,7 +193,7 @@ func TestLogout(t *testing.T) {
 	_, token := e.login(t)
 
 	for _, tok := range []string{token, token, "not a token"} {
-		if err := e.app.Logout(ctx, tok); err != nil {
+		if err := e.app.SignOut(ctx, tok); err != nil {
 			t.Errorf("Logout(%q) err = %v", tok, err)
 		}
 	}

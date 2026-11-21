@@ -61,7 +61,7 @@ func (s Session) NeedsTouch(now time.Time) bool {
 
 // Principal is who made the request.
 type Principal struct {
-	UserID int64
+	User User
 }
 
 type principalKey struct{}

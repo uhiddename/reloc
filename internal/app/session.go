@@ -13,7 +13,7 @@ import (
 
 var ErrNoSession = errors.New("no session")
 
-func (a *App) Login(ctx context.Context, email, password string) (auth.User, string, error) {
+func (a *App) SignIn(ctx context.Context, email, password string) (auth.User, string, error) {
 	var zero auth.User
 	c, err := a.store.CredentialsByEmail(ctx, normalizeEmail(email))
 	switch {
@@ -61,8 +61,8 @@ func (a *App) Authenticate(ctx context.Context, token string) (auth.User, error)
 	return u, nil
 }
 
-// Logout ends the session; an unknown or expired token is not an error.
-func (a *App) Logout(ctx context.Context, token string) error {
+// SignOut ends the session; an unknown or expired token is not an error.
+func (a *App) SignOut(ctx context.Context, token string) error {
 	if err := a.store.DeleteSession(ctx, auth.HashSessionToken(token)); err != nil {
 		return fmt.Errorf("app: logout: %w", err)
 	}

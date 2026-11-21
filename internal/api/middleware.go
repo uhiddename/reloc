@@ -2,12 +2,15 @@ package api
 
 import (
 	"crypto/subtle"
+	"errors"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/uhiddename/reloc/internal/app"
+	"github.com/uhiddename/reloc/internal/auth"
 )
 
 func requireToken(token string, next http.Handler) http.Handler {
@@ -137,5 +140,29 @@ func requireCFAccess(v *oidc.IDTokenVerifier, next http.Handler) http.Handler {
 			return
 		}
 		next.ServeHTTP(w, r)
+	})
+}
+
+// authenticate lets a request in with a live session cookie, putting its
+// user into the context, or, without the cookie, with the operator's token.
+// A dead cookie is refused, not tried as the token, and is cleared.
+func (s *server) authenticate(token string, next http.Handler) http.Handler {
+	bearer := requireToken(token, next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie(sessionCookie)
+		if err != nil {
+			bearer.ServeHTTP(w, r)
+			return
+		}
+		u, err := s.app.Authenticate(r.Context(), c.Value)
+		if err != nil {
+			if errors.Is(err, app.ErrNoSession) {
+				clearSessionCookie(w)
+			}
+			writeError(w, r, err)
+			return
+		}
+		ctx := auth.WithPrincipal(r.Context(), auth.Principal{User: u})
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
