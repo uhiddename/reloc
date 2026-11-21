@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/uhiddename/reloc/internal/auth"
-	"github.com/uhiddename/reloc/internal/store"
 )
 
 var ErrBadCredentials = errors.New("wrong email or password")
@@ -18,26 +17,6 @@ func (a *App) CreateUser(ctx context.Context, u auth.User, password string) (aut
 		return auth.User{}, fmt.Errorf("app: create user: %w", err)
 	}
 	return u, nil
-}
-
-func (a *App) Login(ctx context.Context, email, password string) (auth.User, error) {
-	var zero auth.User
-	c, err := a.store.CredentialsByEmail(ctx, normalizeEmail(email))
-	switch {
-	case errors.Is(err, store.ErrNotFound):
-		auth.DummyCheckPassword(password)
-		return zero, ErrBadCredentials
-	case err != nil:
-		return zero, fmt.Errorf("app: login: %w", err)
-	}
-	ok, err := auth.CheckPassword(c.PasswordHash, password)
-	if err != nil {
-		return zero, fmt.Errorf("app: login: %w", err)
-	}
-	if !ok {
-		return zero, ErrBadCredentials
-	}
-	return c.User, nil
 }
 
 func (a *App) createUser(ctx context.Context, u auth.User, password string) (auth.User, error) {

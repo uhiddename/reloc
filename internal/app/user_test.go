@@ -111,13 +111,16 @@ func TestLogin(t *testing.T) {
 	}
 
 	for _, email := range []string{u.Email, strings.ToUpper(u.Email), " " + u.Email + " "} {
-		got, err := e.app.Login(ctx, email, testPassword)
+		got, token, err := e.app.Login(ctx, email, testPassword)
 		if err != nil {
 			t.Errorf("Login(%q) err = %v", email, err)
 			continue
 		}
 		if got.ID != want.ID {
 			t.Errorf("Login(%q) = user %d, want %d", email, got.ID, want.ID)
+		}
+		if token == "" {
+			t.Errorf("Login(%q) token is empty", email)
 		}
 	}
 }
@@ -146,12 +149,12 @@ func TestLoginRefused(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := e.app.Login(ctx, tt.email, tt.password)
+			got, token, err := e.app.Login(ctx, tt.email, tt.password)
 			if err != ErrBadCredentials {
 				t.Errorf("Login() err = %v, want exactly ErrBadCredentials", err)
 			}
-			if got != (auth.User{}) {
-				t.Errorf("Login() = %+v, want the zero User", got)
+			if got != (auth.User{}) || token != "" {
+				t.Errorf("Login() = %+v, %q; want the zero User and no token", got, token)
 			}
 		})
 	}
@@ -168,7 +171,7 @@ func TestLoginMalformedHash(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err := e.app.Login(ctx, u.Email, testPassword)
+	_, _, err := e.app.Login(ctx, u.Email, testPassword)
 	if !errors.Is(err, auth.ErrMalformedHash) || errors.Is(err, ErrBadCredentials) {
 		t.Errorf("Login() err = %v, want ErrMalformedHash, not ErrBadCredentials", err)
 	}
