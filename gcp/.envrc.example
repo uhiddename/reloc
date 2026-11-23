@@ -1,0 +1,7 @@
+# Copy to gcp/.envrc (ignored by git) and run direnv allow there. The key
+# is loaded only inside gcp/, not for every command in the repo.
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/reloc/gcp-tf-token.json"
+
+# The state backend (versions.tf), the same login as in infra/.
+export TF_HTTP_USERNAME='your-gitlab-username'
+export TF_HTTP_PASSWORD="$(cat ~/.config/reloc/gitlab-tf-token)"
