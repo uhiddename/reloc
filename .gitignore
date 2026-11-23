@@ -6,6 +6,8 @@
 # Terraform: providers are downloaded by init; state holds IPs and IDs of
 # real resources and stays local for now. .terraform.lock.hcl is committed.
 /infra/.terraform/
+/gcp/.terraform/
+/gcp/terraform.tfvars
 *.tfstate
 *.tfstate.*
 *.tfplan

@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (ignored by git).
+project_id = "your-project-id"
+
+# Your public IP; the Kubernetes API is closed to everyone else.
+admin_ips = ["203.0.113.7/32"]
+
+# Defaults, uncomment to change.
+# zone = "europe-west1-b"
+# spot = true
