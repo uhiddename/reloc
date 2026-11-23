@@ -4,13 +4,35 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"os"
 	"strings"
+	"text/tabwriter"
 
 	"github.com/uhiddename/reloc/internal/inet"
 	"github.com/uhiddename/reloc/internal/remote"
 	"github.com/uhiddename/reloc/internal/vpn"
 	"golang.org/x/crypto/ssh"
 )
+
+func hostList(ctx context.Context, e env, args []string) error {
+	flags := flag.NewFlagSet("host list", flag.ContinueOnError)
+	if err := parseFlags(flags, args); err != nil {
+		return err
+	}
+	hosts, err := e.app.ListHosts(ctx)
+	if err != nil {
+		return err
+	}
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	_, _ = fmt.Fprintln(w, "ID\tNAME")
+	for _, h := range hosts {
+		_, _ = fmt.Fprintf(
+			w, "%d\t%s\n",
+			h.ID, h.Name,
+		)
+	}
+	return w.Flush()
+}
 
 func hostAdd(ctx context.Context, e env, args []string) error {
 	flags := flag.NewFlagSet("host add", flag.ContinueOnError)
