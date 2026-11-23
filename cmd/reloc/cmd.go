@@ -24,8 +24,10 @@ type command struct {
 var commands = []command{
 	{"migrate", "", migrate},
 	{"user add", "-username -email", userAdd},
+	{"host list", "", hostList},
 	{"host add", "-name -ssh -host-key", hostAdd},
 	{"host check", "-name", hostCheck},
+	{"server list", "", serverList},
 	{"server add", "-host -endpoint -ipv4 [-ipv6 -port -iface -egress -dns -dns-search]", serverAdd},
 	{"server conf", "-server-id", serverConf},
 	{"server apply", "-server-id", serverApply},

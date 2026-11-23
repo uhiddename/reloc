@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/uhiddename/reloc/internal/store"
-	"github.com/uhiddename/reloc/internal/vpn"
 	"golang.org/x/crypto/ssh"
 )
 
@@ -33,20 +32,4 @@ func (a *App) Ping(ctx context.Context) error {
 		return fmt.Errorf("app: ping: %w", err)
 	}
 	return nil
-}
-
-func (a *App) GetHostByName(ctx context.Context, name string) (vpn.Host, error) {
-	h, err := a.store.GetHostByName(ctx, name)
-	if err != nil {
-		return vpn.Host{}, fmt.Errorf("app: get host by name: %w", err)
-	}
-	return h, nil
-}
-
-func (a *App) CreateHost(ctx context.Context, h vpn.Host) (vpn.Host, error) {
-	h, err := a.store.CreateHost(ctx, h)
-	if err != nil {
-		return vpn.Host{}, fmt.Errorf("app: create host: %w", err)
-	}
-	return h, nil
 }

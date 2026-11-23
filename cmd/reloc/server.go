@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/netip"
 	"os"
+	"text/tabwriter"
 
 	"github.com/uhiddename/reloc/internal/app"
 	"github.com/uhiddename/reloc/internal/inet"
@@ -13,6 +14,26 @@ import (
 	"github.com/uhiddename/reloc/internal/vpn"
 	"github.com/uhiddename/reloc/internal/wg"
 )
+
+func serverList(ctx context.Context, e env, args []string) error {
+	flags := flag.NewFlagSet("server list", flag.ContinueOnError)
+	if err := parseFlags(flags, args); err != nil {
+		return err
+	}
+	servers, err := e.app.ListServers(ctx)
+	if err != nil {
+		return err
+	}
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	_, _ = fmt.Fprintln(w, "ID\tHOST-ID\tENDPOINT")
+	for _, s := range servers {
+		_, _ = fmt.Fprintf(
+			w, "%d\t%d\t%s\n",
+			s.ID, s.HostID, s.Endpoint,
+		)
+	}
+	return w.Flush()
+}
 
 func serverAdd(ctx context.Context, e env, args []string) error {
 	flags := flag.NewFlagSet("server add", flag.ContinueOnError)

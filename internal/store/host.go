@@ -30,6 +30,14 @@ join host_ssh ssh on ssh.host_id = h.id
 `
 )
 
+func (s *Store) ListHosts(ctx context.Context) ([]vpn.Host, error) {
+	hosts, err := s.listHosts(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("store: list hosts: %w", err)
+	}
+	return hosts, nil
+}
+
 func (s *Store) CreateHost(ctx context.Context, h vpn.Host) (vpn.Host, error) {
 	h, err := s.createHost(ctx, h)
 	if err != nil {
@@ -52,6 +60,18 @@ func (s *Store) GetHost(ctx context.Context, id int64) (vpn.Host, error) {
 		return vpn.Host{}, fmt.Errorf("store: get host: %w", err)
 	}
 	return h, nil
+}
+
+func (s *Store) listHosts(ctx context.Context) ([]vpn.Host, error) {
+	pgRows, err := s.db.Query(ctx, selectHostSQL+"order by h.id")
+	if err != nil {
+		return nil, err
+	}
+	rows, err := pgx.CollectRows(pgRows, pgx.RowToStructByName[hostRow])
+	if err != nil {
+		return nil, err
+	}
+	return mapSliceErr(rows, hostRow.host)
 }
 
 func (s *Store) createHost(ctx context.Context, h vpn.Host) (vpn.Host, error) {
